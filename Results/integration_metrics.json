@@ -1,0 +1,40 @@
+{
+  "detectors": {
+    "ML + DL ensemble": {
+      "threshold": 0.9184782608695652,
+      "roc_auc": 0.8765102364475202,
+      "pr_auc": 0.8531488954936686,
+      "precision": 0.9264222558259361,
+      "recall": 0.6109375,
+      "f1": 0.7362091062335742,
+      "false_positive_rate": 0.03217993079584776,
+      "recall_large_amount": 0.3020833333333333,
+      "recall_login_attack": 0.9895833333333333,
+      "recall_balance_drain": 0.15208333333333335,
+      "recall_takeover_burst": 1.0,
+      "roc_auc_std": 0.014015847061780214,
+      "f1_std": 0.018445199195972307
+    },
+    "Hybrid (rule + ML + DL)": {
+      "threshold": 0.9184782608695652,
+      "roc_auc": 0.9310256271626297,
+      "pr_auc": 0.9298096356992088,
+      "precision": 0.9421225507012952,
+      "recall": 0.7880208333333334,
+      "f1": 0.858188675173077,
+      "false_positive_rate": 0.03217993079584776,
+      "recall_large_amount": 1.0,
+      "recall_login_attack": 1.0,
+      "recall_balance_drain": 0.15208333333333335,
+      "recall_takeover_burst": 1.0,
+      "roc_auc_std": 0.009215965627887672,
+      "f1_std": 0.009168965473197559
+    }
+  },
+  "risk_levels": {
+    "Low": 2217,
+    "Medium": 188,
+    "High": 107
+  },
+  "new_model_alerts": 90
+}

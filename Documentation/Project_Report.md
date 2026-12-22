@@ -1,5 +1,5 @@
 # Project Report
-## Banking Transaction Anomaly & Customer Behaviour EDA
+## Banking Transaction Anomaly Detection: EDA, ML, DL, CV & NLP
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@
 | **Author** | Muzamil banu |
 | **Student ID** | [Your Student ID] |
 | **Batch Code** | [Your Batch Code] |
-| **Tools** | Python, Jupyter Notebook, NumPy, Pandas, Matplotlib, Seaborn, uv |
+| **Tools** | Python, Jupyter Notebook, NumPy, Pandas, Matplotlib, Seaborn, scikit-learn, PyTorch, uv |
 
 ---
 
@@ -228,7 +228,95 @@ Anomalous share by channel: **Online 9.12%**, ATM 8.40%, Branch 7.03%.
 6. Add a ground-truth fraud label (or device/location reputation data) so the
    statistical flags can become a trainable risk model.
 
-## 9. Limitations
+## 9. Sprint 2: Machine Learning, Deep Learning, CV and NLP
+
+### 9.1 Sprint 1 Review
+
+Sprint 1 left two facts that decide the modelling approach. The dataset has no fraud
+label, and `IsAnomaly` is a rule on amount and login attempts. A classifier trained on
+that flag only relearns the rule: ROC-AUC is 1.00 with the rule's columns and 0.54
+without them. Sprint 2 therefore uses two other tasks:
+
+1. **Customer segment:** predict `CustomerOccupation`, a real column.
+2. **Anomaly detection:** learn normal behaviour without labels, then test on known
+   anomalies planted into held-out data.
+
+### 9.2 Feature Engineering and Selection
+
+- Log transforms of amount, balance, duration, time gap and amount-to-balance ratio.
+- Account-history features built only from earlier transactions: time since the last
+  transaction, amount against the past average, new device, new location.
+- Mutual information on training data ranks age (0.81) and balance (0.55) far above
+  every other numeric feature for predicting occupation.
+- Accounts are split into 1,488 training, 503 validation and 521 test transactions, with
+  no account in two splits. Scalers, vocabularies and bins are fitted on training data;
+  the final ML segment models are refitted on training + validation.
+
+### 9.3 Models
+
+| Area | Models |
+|---|---|
+| ML | Logistic Regression, Random Forest, Gradient Boosting; Isolation Forest, Local Outlier Factor, One-Class SVM |
+| DL | Autoencoder (10-16-8-3-8-16-10), MLP (64-32) |
+| CV | CNN on 10×10 Gramian Angular Field images of transactions |
+| NLP | TF-IDF + Logistic Regression on generated narratives, narrative search, alert reasons |
+
+The dataset contains neither images nor free text. The CV and NLP inputs are built from
+the table, so they demonstrate the techniques and add no new information.
+
+### 9.4 Results: Customer Segment
+
+| Model | Area | Accuracy | Macro-F1 |
+|---|---|---|---|
+| **Random Forest** | ML | **0.791** | **0.789** |
+| Gradient Boosting | ML | 0.764 | 0.766 |
+| CNN on transaction images | CV | 0.758 | 0.758 |
+| MLP | DL | 0.741 | 0.743 |
+| Logistic Regression | ML | 0.699 | 0.700 |
+| TF-IDF + Logistic Regression | NLP | 0.655 | 0.661 |
+| Majority baseline | - | 0.240 | 0.097 |
+
+Random Forest was selected by 5-fold cross-validation (macro-F1 0.789 ± 0.018), not by
+its test score. Gradient Boosting was practically tied in cross-validation (0.788).
+Students (121 of 125) and retirees (120 of 127) are identified best; doctors are often
+confused with engineers and retirees (73 of 128 correct).
+
+### 9.5 Results: Anomaly Detection
+
+Four patterns were planted into unflagged test transactions, over 10 random runs. Each
+detector's threshold allows about 5% false alerts on validation data.
+
+| Detector | F1 | Precision | Recall | False-positive rate |
+|---|---|---|---|---|
+| **Hybrid (rule + ML + DL)** | **0.858** | 0.942 | 0.788 | 3.2% |
+| One-Class SVM | 0.768 | 0.889 | 0.676 | 5.6% |
+| Local Outlier Factor | 0.767 | 0.884 | 0.678 | 5.9% |
+| ML + DL ensemble | 0.736 | 0.926 | 0.611 | 3.2% |
+| Autoencoder | 0.710 | 0.893 | 0.590 | 4.7% |
+| Sprint 1 rule | 0.667 | 1.000 | 0.500 | 0.0% |
+| Isolation Forest | 0.635 | 0.872 | 0.500 | 4.9% |
+
+| Share caught | Large amount | Login attack | Balance drain | Takeover burst |
+|---|---|---|---|---|
+| Sprint 1 rule | 100% | 100% | 0% | 0% |
+| ML + DL ensemble | 30% | 99% | 15% | 100% |
+| Hybrid | 100% | 100% | 15% | 100% |
+
+The rule and the models are complementary, which is the case for combining them.
+
+### 9.6 Integration
+
+`risk_pipeline.py` combines the Sprint 1 rule, the Isolation Forest and the autoencoder.
+A transaction is **High** risk when the rule and the models agree (107), **Medium** when
+only one alerts (188) and **Low** otherwise (2,217). Of the Medium cases, 90 are new
+alerts that the rule did not raise. NLP adds a plain-English reason to each alert.
+
+## 10. Limitations
+
+- Detector scores come from simulated anomalies designed for this project. They do not
+  estimate performance on real fraud.
+- Balance drains are mostly missed (15% caught by the hybrid).
+- With 521 test transactions, small differences between segment models are not conclusive.
 
 - Synthetic data with no confirmed fraud labels → anomalies are statistical only.
 - Transaction timestamps cover only 16:00–18:59 on weekdays, limiting
@@ -236,13 +324,17 @@ Anomalous share by channel: **Online 9.12%**, ATM 8.40%, Branch 7.03%.
 - `PreviousTransactionDate` is a snapshot timestamp and could not be used as a
   per-account previous-transaction reference.
 
-## 10. Conclusion
+## 11. Conclusion
 
 The project delivers a reproducible, documented EDA pipeline for retail-banking
 transactions. It characterises customer behaviour across segment, channel and
 time dimensions, and produces a transparent, rule-based anomaly shortlist
-(8.16% of transactions) that is immediately useful as a triage layer — and
-ready to be extended into a supervised risk model once labels are available.
+(8.16% of transactions) that is immediately useful as a triage layer.
+
+Sprint 2 extends it with ML, DL, CV and NLP. Random Forest predicts customer occupation
+best (macro-F1 0.789), and a hybrid of the Sprint 1 rule, Isolation Forest and
+autoencoder detects simulated anomalies better than the rule alone (F1 0.858 against
+0.667). Confirmed fraud labels are the next requirement for a supervised risk model.
 
 ## Appendix — Repository Map
 
@@ -255,4 +347,10 @@ ready to be extended into a supervised risk model once labels are available.
 | `Notebook/Data_Analysis_EDA.ipynb` | Executed narrative notebook |
 | `Dataset/raw_dataset.csv` | Original data |
 | `Dataset/cleaned_dataset.csv` | Cleaned + features + anomaly flags |
+| `Python/feature_engineering.py`, `model_evaluation.py` | Sprint 2 features, split and evaluation |
+| `Python/ml_models.py`, `deep_learning.py`, `computer_vision.py`, `nlp_analysis.py` | Sprint 2 models |
+| `Python/risk_pipeline.py`, `run_pipeline.py` | Integrated risk score; full Sprint 2 run |
+| `Notebook/ML_DL_CV_NLP.ipynb` | Executed Sprint 2 notebook |
+| `Dataset/scored_transactions.csv` | Risk level and reason per transaction |
+| `Models/`, `Results/` | Trained models; metrics as JSON |
 | `Visualizations/*.png` | Analysis figures |

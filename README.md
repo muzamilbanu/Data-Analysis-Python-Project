@@ -1,8 +1,9 @@
-# Banking Transaction Anomaly & Customer Behaviour EDA
+# Banking Transaction Anomaly Detection: EDA, ML, DL, CV & NLP
 
 **Industry:** IDFC FIRST Bank — Banking & Financial Services (BFSI)
 
-An end-to-end **Python data-analysis (EDA)** project that studies a year of retail
+An end-to-end **Python** project, extended in Sprint 2 with
+[machine learning, deep learning, computer vision and NLP](#sprint-2-ml-dl-cv-and-nlp), that studies a year of retail
 banking transactions to understand **customer behaviour** across channels,
 transaction types and occupations, and to surface **statistical anomalies**
 (unusually large amounts and suspicious login behaviour) that could indicate
@@ -81,6 +82,8 @@ below are reported in the dataset's own (unit-less) amount.
 - Pandas
 - Matplotlib
 - Seaborn
+- scikit-learn (Sprint 2)
+- PyTorch (Sprint 2)
 - `uv` (virtual-environment / dependency management)
 
 ---
@@ -203,8 +206,8 @@ Based only on the findings above:
    above the IQR upper bound (4.5% of volume) carry disproportionate value and
    deserve rule-based review.
 
-2. **Treat repeated login attempts as a first-class risk signal.** Transactions
-   with ≥3 login attempts are ~2.4× as common among flagged records; step-up
+2. **Treat repeated login attempts as a first-class risk signal.** Flagged
+   transactions average 2.40 login attempts against 1.01 for normal ones; step-up
    authentication after the 2nd failed attempt is low-cost and targeted.
 
 3. **Watch the Online channel most closely.** It shows the highest anomalous
@@ -224,6 +227,75 @@ Based only on the findings above:
    ground-truth fraud label, so flagged transactions are statistical, not
    confirmed. Adding a labelled fraud column (or device/location reputation
    feeds) would turn these flags into a trainable risk model.
+
+---
+
+## Sprint 2: ML, DL, CV and NLP
+
+Walkthrough with outputs: `Notebook/ML_DL_CV_NLP.ipynb`.
+
+| Step | What was done | Module |
+|---|---|---|
+| Feature engineering | Log transforms, account-history features, account-grouped 60/20/20 split | `feature_engineering.py` |
+| Machine learning | Segment classifiers; Isolation Forest, LOF, One-Class SVM | `ml_models.py` |
+| Deep learning | Autoencoder for anomalies, MLP classifier | `deep_learning.py` |
+| Computer vision | Transactions encoded as Gramian Angular Field images, classified by a CNN | `computer_vision.py` |
+| NLP | Generated narratives: TF-IDF classifier, plain-English search, alert reasons | `nlp_analysis.py` |
+| Evaluation | One shared protocol for all models | `model_evaluation.py` |
+| Integration | Rule + ML + DL risk score with a written reason | `risk_pipeline.py` |
+
+### Why `IsAnomaly` is not the training target
+
+`IsAnomaly` is computed from amount and login attempts. A Random Forest given those
+columns scores ROC-AUC **1.00** because it relearns the rule; without them it scores
+**0.54**, close to guessing. Sprint 2 therefore predicts a real column (occupation) and
+tests detectors on planted anomalies.
+
+### Result 1: predicting customer occupation (521 transactions from unseen accounts)
+
+| Model | Area | Accuracy | Macro-F1 |
+|---|---|---|---|
+| **Random Forest** | ML | **0.791** | **0.789** |
+| Gradient Boosting | ML | 0.764 | 0.766 |
+| CNN on transaction images | CV | 0.758 | 0.758 |
+| MLP | DL | 0.741 | 0.743 |
+| Logistic Regression | ML | 0.699 | 0.700 |
+| TF-IDF + Logistic Regression | NLP | 0.655 | 0.661 |
+| Majority baseline | - | 0.240 | 0.097 |
+
+Age and balance carry almost all of the signal. The CV and NLP models see the same
+columns in another form, so they add no new information. The ML models are refitted on
+train + validation, while the others use validation only for tuning.
+
+![Segment model comparison](Visualizations/segment_model_comparison.png)
+
+### Result 2: anomaly detection on simulated anomalies
+
+Four patterns were planted into unflagged test transactions (average of 10 runs).
+**These scores describe simulated patterns, not real fraud.** Half of the planted cases
+are ones the Sprint 1 rule catches by design.
+
+| Detector | F1 | Precision | Recall | False-positive rate |
+|---|---|---|---|---|
+| **Hybrid (rule + ML + DL)** | **0.858** | 0.942 | 0.788 | 3.2% |
+| One-Class SVM | 0.768 | 0.889 | 0.676 | 5.6% |
+| Local Outlier Factor | 0.767 | 0.884 | 0.678 | 5.9% |
+| ML + DL ensemble | 0.736 | 0.926 | 0.611 | 3.2% |
+| Autoencoder | 0.710 | 0.893 | 0.590 | 4.7% |
+| Sprint 1 rule | 0.667 | 1.000 | 0.500 | 0.0% |
+| Isolation Forest | 0.635 | 0.872 | 0.500 | 4.9% |
+
+The hybrid keeps everything the rule catches and adds account-takeover bursts (0% to
+100%). Balance drains stay hard: the hybrid catches only **15%** of them.
+
+![Anomaly model comparison](Visualizations/anomaly_model_comparison.png)
+
+### Integrated output
+
+`Dataset/scored_transactions.csv` holds a risk level, predicted segment, narrative and
+(for alerts) a reason for all 2,512 transactions: **107 High** (rule and models agree),
+**188 Medium** (one of them alerts), **2,217 Low**. The models raise **90** alerts the
+Sprint 1 rule did not.
 
 ---
 
@@ -261,23 +333,43 @@ BankingAnamolyDetection/
 │
 ├── Dataset/
 │   ├── raw_dataset.csv            # original data (2,512 x 16)
-│   └── cleaned_dataset.csv        # cleaned + engineered features + anomaly flags
+│   ├── cleaned_dataset.csv        # cleaned + engineered features + anomaly flags
+│   └── scored_transactions.csv    # Sprint 2 risk levels and reasons
 │
 ├── Notebook/
-│   └── Data_Analysis_EDA.ipynb    # executed notebook with outputs
+│   ├── Data_Analysis_EDA.ipynb    # Sprint 1, executed
+│   └── ML_DL_CV_NLP.ipynb         # Sprint 2, executed
 │
 ├── Python/
 │   ├── data_loading.py            # download + load + summary
 │   ├── data_cleaning.py           # cleaning + feature engineering
 │   ├── exploratory_analysis.py    # the 8 analyses
-│   └── data_visualization.py      # the 5 figures
+│   ├── data_visualization.py      # the 5 EDA figures
+│   ├── feature_engineering.py     # model features + shared split
+│   ├── model_evaluation.py        # shared metrics + anomaly benchmark
+│   ├── ml_models.py               # classical ML
+│   ├── deep_learning.py           # autoencoder + MLP
+│   ├── computer_vision.py         # transaction images + CNN
+│   ├── nlp_analysis.py            # narratives, search, alert reasons
+│   ├── risk_pipeline.py           # integrated risk score
+│   ├── model_visualization.py     # the 6 Sprint 2 figures
+│   └── run_pipeline.py            # runs all of Sprint 2
+│
+├── Models/                        # trained models
+├── Results/                       # metrics as JSON
 │
 ├── Visualizations/
 │   ├── distribution_analysis.png
 │   ├── trend_analysis.png
 │   ├── category_analysis.png
 │   ├── correlation_analysis.png
-│   └── anomaly_analysis.png
+│   ├── anomaly_analysis.png
+│   ├── segment_model_comparison.png
+│   ├── anomaly_model_comparison.png
+│   ├── leakage_check.png
+│   ├── training_curves.png
+│   ├── transaction_images.png
+│   └── risk_overview.png
 │
 └── Documentation/
     └── Project_Report.md
@@ -298,8 +390,11 @@ uv pip install -r requirements.txt
 .venv/bin/python Python/exploratory_analysis.py
 .venv/bin/python Python/data_visualization.py
 
-# 3. or open the notebook
-.venv/bin/jupyter notebook Notebook/Data_Analysis_EDA.ipynb
+# 3. run Sprint 2 (all models, integration and figures; under a minute on a laptop CPU)
+.venv/bin/python Python/run_pipeline.py
+
+# 4. or open the notebooks
+.venv/bin/jupyter notebook Notebook/
 ```
 
 `data_loading.py` downloads the raw dataset automatically if it is not already

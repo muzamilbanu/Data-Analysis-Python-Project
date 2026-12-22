@@ -14,3 +14,6 @@ __pycache__/
 
 # Local git wrapper (contains a personal SSH key path)
 git.sh
+
+# Command Code (coding agent) local data
+.commandcode/

@@ -1,0 +1,55 @@
+{
+  "segment": {
+    "TF-IDF + Logistic Regression": {
+      "accuracy": 0.654510556621881,
+      "macro_precision": 0.6639118893693434,
+      "macro_recall": 0.6606854381317362,
+      "macro_f1": 0.6606141592058841
+    }
+  },
+  "best_C": 1.0,
+  "vocabulary_size": 1143,
+  "top_terms": {
+    "Doctor": [
+      "balance_highest",
+      "balance_highest duration_low",
+      "balance_highest duration_lowest",
+      "balance_highest duration_high",
+      "balance_highest duration_highest"
+    ],
+    "Engineer": [
+      "age_low",
+      "age_low single",
+      "age_high",
+      "duration_low age_low",
+      "age_high single"
+    ],
+    "Retired": [
+      "age_highest",
+      "age_highest single",
+      "balance_low",
+      "duration_low age_highest",
+      "duration_lowest age_highest"
+    ],
+    "Student": [
+      "age_lowest",
+      "age_lowest single",
+      "balance_lowest",
+      "duration_low age_lowest",
+      "duration_highest age_lowest"
+    ]
+  },
+  "example_narratives": [
+    "Branch debit of amount_lowest in Denver at merchant M034 on device D000649, balance_low, duration_lowest, age_lowest, single login attempt, first transaction on the account, on Friday in September.",
+    "Online debit of amount_high in Atlanta at merchant M003 on device D000492, balance_low, duration_highest, age_highest, single login attempt, new location, new device, on Tuesday in November.",
+    "ATM debit of amount_lowest in San Antonio at merchant M088 on device D000287, balance_low, duration_low, age_highest, single login attempt, first transaction on the account, on Monday in January."
+  ],
+  "example_search": {
+    "query": "online debit on a new device with multiple login attempts",
+    "results": [
+      "Online debit of amount_low in Jacksonville at merchant M096 on device D000601, balance_lowest, duration_high, age_lowest, 4 login attempts, new location, new device, on Tuesday in September.",
+      "Online debit of amount_high in San Antonio at merchant M065 on device D000480, balance_high, duration_low, age_highest, 4 login attempts, repeat location, new device, on Tuesday in May.",
+      "Online debit of amount_highest in Detroit at merchant M019 on device D000682, balance_highest, duration_high, age_high, 4 login attempts, new location, new device, on Tuesday in November."
+    ]
+  }
+}

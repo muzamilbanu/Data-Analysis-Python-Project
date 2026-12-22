@@ -1,0 +1,161 @@
+{
+  "segment": {
+    "Majority baseline": {
+      "accuracy": 0.2399232245681382,
+      "macro_precision": 0.05998080614203455,
+      "macro_recall": 0.25,
+      "macro_f1": 0.09674922600619196,
+      "cv_macro_f1_mean": 0.10069039970160401,
+      "cv_macro_f1_std": 0.007801064979148354
+    },
+    "Logistic Regression": {
+      "accuracy": 0.6986564299424184,
+      "macro_precision": 0.7001339166869709,
+      "macro_recall": 0.7042660874588149,
+      "macro_f1": 0.6996858949474438,
+      "cv_macro_f1_mean": 0.7210709987383367,
+      "cv_macro_f1_std": 0.020263510642047088
+    },
+    "Random Forest": {
+      "accuracy": 0.7907869481765835,
+      "macro_precision": 0.8020716987930103,
+      "macro_recall": 0.7945574626891718,
+      "macro_f1": 0.7893729926294902,
+      "cv_macro_f1_mean": 0.7891353229870788,
+      "cv_macro_f1_std": 0.017786033273666266
+    },
+    "Gradient Boosting": {
+      "accuracy": 0.763915547024952,
+      "macro_precision": 0.7677272352196572,
+      "macro_recall": 0.76941628186603,
+      "macro_f1": 0.7656180415696235,
+      "cv_macro_f1_mean": 0.788323886409809,
+      "cv_macro_f1_std": 0.011843925388157282
+    }
+  },
+  "best_segment_model": "Random Forest",
+  "segment_importance": {
+    "CustomerAge": 0.4048241157361008,
+    "LogBalance": 0.20234443697040003,
+    "LogAmount": -0.0010357705543142415,
+    "LogAmountToBalance": 0.014668412858061707,
+    "LogDuration": 0.0026648761608957794,
+    "LoginAttempts": 0.00018938150399586685,
+    "LogHoursSinceLast": 0.003956221030502483,
+    "TransactionMonth": 0.0027318530741710645,
+    "TransactionDayOfWeek": -0.0014286600830192842,
+    "TransactionHour": 0.0008075119001761833,
+    "TransactionType": 0.0030172907484904534,
+    "Channel": -0.0020116092380009
+  },
+  "segment_confusion": {
+    "labels": [
+      "Doctor",
+      "Engineer",
+      "Retired",
+      "Student"
+    ],
+    "matrix": [
+      [
+        73,
+        33,
+        22,
+        0
+      ],
+      [
+        16,
+        98,
+        26,
+        1
+      ],
+      [
+        2,
+        5,
+        120,
+        0
+      ],
+      [
+        0,
+        4,
+        0,
+        121
+      ]
+    ]
+  },
+  "leakage": {
+    "with_rule_columns": {
+      "roc_auc": 1.0,
+      "pr_auc": 1.0,
+      "base_rate": 0.07677543186180422,
+      "n_features": 10
+    },
+    "without_rule_columns": {
+      "roc_auc": 0.537006237006237,
+      "pr_auc": 0.13033613986834808,
+      "base_rate": 0.07677543186180422,
+      "n_features": 6
+    }
+  },
+  "detectors": {
+    "Isolation Forest": {
+      "threshold": 0.5570493890083654,
+      "roc_auc": 0.8851679642445214,
+      "pr_auc": 0.8251339723718925,
+      "precision": 0.8716025762727446,
+      "recall": 0.5,
+      "f1": 0.6352577279906658,
+      "false_positive_rate": 0.04878892733564014,
+      "recall_large_amount": 0.24166666666666664,
+      "recall_login_attack": 0.5000000000000001,
+      "recall_balance_drain": 0.25833333333333336,
+      "recall_takeover_burst": 1.0,
+      "roc_auc_std": 0.010233731886364734,
+      "f1_std": 0.024302389855814975
+    },
+    "Local Outlier Factor": {
+      "threshold": 1.395567815034522,
+      "roc_auc": 0.9150951557093426,
+      "pr_auc": 0.8815831367945506,
+      "precision": 0.8840235828158765,
+      "recall": 0.6776041666666666,
+      "f1": 0.7670800425862229,
+      "false_positive_rate": 0.05916955017301038,
+      "recall_large_amount": 0.5604166666666666,
+      "recall_login_attack": 1.0,
+      "recall_balance_drain": 0.15000000000000002,
+      "recall_takeover_burst": 1.0,
+      "roc_auc_std": 0.006655143850753623,
+      "f1_std": 0.013141935403407298
+    },
+    "One-Class SVM": {
+      "threshold": -4.6361321056106695,
+      "roc_auc": 0.8985816753171857,
+      "pr_auc": 0.8881484225794782,
+      "precision": 0.8890983394287474,
+      "recall": 0.6755208333333333,
+      "f1": 0.7676486500117944,
+      "false_positive_rate": 0.05605536332179931,
+      "recall_large_amount": 0.53125,
+      "recall_login_attack": 1.0,
+      "recall_balance_drain": 0.17083333333333334,
+      "recall_takeover_burst": 1.0,
+      "roc_auc_std": 0.011188283202776246,
+      "f1_std": 0.015211510103263156
+    },
+    "Sprint 1 rule": {
+      "threshold": 0.5,
+      "roc_auc": 0.75,
+      "pr_auc": 0.6995841995841996,
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6666666666666667,
+      "false_positive_rate": 0.0,
+      "recall_large_amount": 1.0,
+      "recall_login_attack": 1.0,
+      "recall_balance_drain": 0.0,
+      "recall_takeover_burst": 0.0,
+      "roc_auc_std": 0.0,
+      "f1_std": 1.1702778228589004e-16
+    }
+  }
+}
