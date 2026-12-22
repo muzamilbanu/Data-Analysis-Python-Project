@@ -405,10 +405,10 @@ present, so no Kaggle account is required.
 ## Author
 
 - **Name:** Muzamil banu
-- **Student ID:** [Your Student ID]
+- **Student ID:** [AF05309723]
 - **Organization:** Anudip Foundation
 - **Course:** AIML
-- **Batch Code:** [Your Batch Code]
+- **Batch Code:** [7444]
 
 ## Dataset Attribution
 
